@@ -447,3 +447,12 @@ button.btn { cursor: pointer; font-family: var(--sans); }
 .laurel-grid img { width: 100%; max-width: 150px; height: clamp(76px, 10vw, 104px); object-fit: contain; opacity: .85; transition: opacity .3s, transform .3s; }
 .laurel-grid img:hover { opacity: 1; transform: scale(1.06); }
 @media (min-width: 1100px) { .laurel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* opening: editing timeline behind the name */
+.hero-tl { position: absolute; inset: var(--nav-h) 0 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.hero-tl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 42% at 50% 50%, rgba(11,11,12,.86), rgba(11,11,12,.45) 60%, transparent 100%), linear-gradient(var(--bg), transparent 18%, transparent 72%, var(--bg)); }
+.tl-track { display: flex; width: max-content; height: 100%; opacity: .34; animation: tl-run 150s linear infinite; }
+.tl-track img { display: block; height: 100%; width: auto; max-width: none; flex: none; }
+.tl-head { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; z-index: 1; background: linear-gradient(transparent, rgba(239,234,224,.5) 14%, transparent 30%, transparent 78%, rgba(239,234,224,.5) 90%, transparent); }
+@keyframes tl-run { to { transform: translate3d(-33.3333%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .tl-track { animation: none; } }
