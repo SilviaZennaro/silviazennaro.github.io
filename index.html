@@ -10,8 +10,15 @@
   <link rel="stylesheet" href="style.css?v=11">
   <script>document.documentElement.classList.add('js');</script>
 <style>
+.playhead { position: fixed; top: 2px; left: 0; width: 10px; height: 12px; z-index: 61; pointer-events: none; background: var(--text); clip-path: polygon(0 0, 100% 0, 50% 100%); will-change: transform; }
+.tc { position: fixed; left: var(--pad); bottom: 22px; z-index: 70; pointer-events: none; display: flex; align-items: center; padding: 11px 16px; border-radius: 999px; background: rgba(11,11,12,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(239,234,224,.18); font: 500 .86rem/1 var(--sans); letter-spacing: .16em; font-variant-numeric: tabular-nums; color: #efeae0; }
+.tc::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 12px; border-radius: 50%; background: var(--text); vertical-align: 1px; animation: tc-dot 2.4s ease-in-out infinite; }
+@keyframes tc-dot { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .tc::before { animation: none; } }
 .hero { position: relative; display: block; height: 230svh; min-height: 0; padding: 0; margin: 0; overflow: visible; }
-.hero::before, .hero::after { position: sticky; display: block; top: 0; height: 100svh; inset: auto; width: 100%; }
+.hero::before { position: sticky; display: block; top: 0; height: 100svh; inset: auto; width: 100%; margin-bottom: -100svh; }
+.hero::after { content: none; }
+.hero-tl::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .14; mix-blend-mode: screen; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .hero-tl { position: sticky; top: 0; inset: auto; width: 100%; height: 100svh; z-index: -1; transform-origin: 50% 50%; will-change: transform, opacity; }
 .hero-in { position: sticky; top: 0; height: 100svh; margin-top: -100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; transform-origin: 50% 50%; }
 .hero .scroll-cue { display: none; }
@@ -29,6 +36,8 @@
 </head>
 <body>
   <div class="progress" id="progress"></div>
+  <div class="playhead" id="playhead" aria-hidden="true"></div>
+  <div class="tc" id="tc" aria-hidden="true">01:00:00:00</div>
   <header>
     <h1><a href="#top">Silvia Zennaro</a></h1>
     <nav>
@@ -315,7 +324,7 @@
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
-  var heroIn = $('#hero-in'), heroTl = $('.hero-tl'), bar = $('#progress');
+  var heroIn = $('#hero-in'), heroTl = $('.hero-tl'), bar = $('#progress'), playhead = $('#playhead'), tc = $('#tc');
   var vh = innerHeight, vw = document.documentElement.clientWidth;
 
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
@@ -359,7 +368,13 @@
 
   function update() {
     var y = scrollY, max = document.documentElement.scrollHeight - vh;
-    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var prog = max > 0 ? Math.min(1, y / max) : 0;
+    bar.style.transform = 'scaleX(' + prog + ')';
+    playhead.style.transform = 'translate3d(' + (prog * (vw - 10)) + 'px,0,0)';
+    var fr = 86400 + Math.round(prog * 24 * 60 * 9);                 /* the page runs for nine minutes, from 01:00:00:00 at 24 fps */
+    var ff = fr % 24, ss = Math.floor(fr / 24) % 60, mm = Math.floor(fr / 1440) % 60, hh = Math.floor(fr / 86400);
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    tc.textContent = two(hh) + ':' + two(mm) + ':' + two(ss) + ':' + two(ff);
 
     var hp = clamp(y / (vh * 1.15));
     if (!reduce) {
