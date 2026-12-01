@@ -215,7 +215,7 @@
         <div class="head-wrap">
           <span class="chip rv">02 — Showreel</span>
           <h2 class="rv">Showreel</h2>
-          <div class="reel rv"><iframe src="https://www.youtube-nocookie.com/embed/8YOSUMAj_lc?rel=0" title="Silvia Zennaro — Video Editor Showreel 2025" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+          <div class="reel"><iframe src="https://www.youtube-nocookie.com/embed/8YOSUMAj_lc?rel=0" title="Silvia Zennaro — Video Editor Showreel 2025" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
           <p class="reel-link"><a href="https://youtu.be/8YOSUMAj_lc" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
         </div>
       </section>
@@ -225,7 +225,7 @@
           <span class="chip rv">03 — About</span>
           <h2 class="rv">About me</h2>
           <div class="bio">
-            <figure class="portrait rv"><img src="profile.jpg?v=4" width="733" height="1100" alt="Portrait of Silvia Zennaro"></figure>
+            <figure class="portrait"><img src="profile.jpg?v=4" width="733" height="1100" alt="Portrait of Silvia Zennaro"></figure>
             <div class="bio-text rv" style="--d:120ms">
               <p class="big wr">Every edit has its own language.</p>
               <p>I'm an Italian video editor and filmmaker with a background in directing and post-production. I work across fiction, documentary and commercial content, bringing a cinematic eye, a strong sense of rhythm and close attention to detail.</p>
@@ -333,6 +333,7 @@
   });
 
   var setGrid = $('.set-grid'), shots = $$('img', setGrid);
+  var portrait = $('.portrait'), reelEl = $('.reel');
   var cats = $$('.cat').map(function (c) {
     return { el: c, title: $('.cat-top', c), track: $('.track', c), kids: [].slice.call($('.track', c).children), fill: $('.cat-bar i', c), D: 0, I: 0 };
   });
@@ -406,6 +407,21 @@
         im.style.rotate = (((((i * 11) % 13) - 6) * 3.2) * k).toFixed(2) + 'deg';
         im.style.scale = (1.35 - 0.35 * t).toFixed(3);
       });
+    }
+
+    /* about photo slides in from the left, the showreel dissolves in */
+    if (!reduce) {
+      var ease3 = function (v) { return 1 - Math.pow(1 - v, 3); };
+      if (portrait) {
+        var pt = portrait.getBoundingClientRect().top, pp = ease3(clamp((vh * 0.95 - pt) / (vh * 0.6)));
+        portrait.style.opacity = pp.toFixed(3);
+        portrait.style.transform = "translate3d(" + (-(Math.min(vw, 900) * 0.55) * (1 - pp)).toFixed(1) + "px,0,0) scale(" + (0.94 + 0.06 * pp).toFixed(3) + ")";
+      }
+      if (reelEl) {
+        var rt = reelEl.getBoundingClientRect().top, rp = clamp((vh * 0.92 - rt) / (vh * 0.55)); rp = rp * rp * (3 - 2 * rp);
+        reelEl.style.opacity = rp.toFixed(3);
+        reelEl.style.transform = "scale(" + (0.9 + 0.1 * rp).toFixed(3) + ")";
+      }
     }
 
     var active = -1;
