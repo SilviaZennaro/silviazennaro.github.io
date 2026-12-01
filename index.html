@@ -385,7 +385,7 @@
       c.title.style.transform = 'translate3d(0,' + ((1 - p1) * 8) + 'svh,0)';
       c.title.style.opacity = 0.25 + 0.75 * clamp(p1 * 1.6);
       c.kids.forEach(function (k, i) {
-        var t = clamp(p1 * 1.7 - i * 0.16);
+        var t = clamp(p1 * 1.7 - Math.min(i, 4) * 0.16);
         k.style.opacity = t;
         k.style.transform = 'translate3d(0,' + ((1 - t) * 110) + 'px,0)';
         var img = k.querySelector('img');
