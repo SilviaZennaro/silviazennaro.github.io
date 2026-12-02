@@ -363,7 +363,7 @@
       var y;
       if (t.id === 'top') y = 0;
       else if (t.classList.contains('cat')) y = t.getBoundingClientRect().top + scrollY + cats.filter(function (c) { return c.el === t; })[0].I * 0.92;
-      else y = t.getBoundingClientRect().top + scrollY - 70;
+      else { var hw = t.querySelector('.head-wrap') || t; y = hw.getBoundingClientRect().top + scrollY - 104; }
       scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
