@@ -316,14 +316,17 @@
   var heroIn = $('#hero-in'), heroTl = $('.hero-tl'), bar = $('#progress'), playhead = $('#playhead'), tc = $('#tc');
   var vh = innerHeight, vw = document.documentElement.clientWidth;
 
-  /* everything below the fold rises into view, one simple motion for all of it */
-  $$('.cat-top, .tcard, .more, .set-grid img').forEach(function (el, i) { el.classList.add('rv'); });
-  [['.track', '.tcard, .more'], ['.set-grid', 'img']].forEach(function (p) {
-    $$(p[0]).forEach(function (g) {
-      var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
-      $$(p[1], g).forEach(function (el, i) { el.style.setProperty('--d', ((i % cols) * 70) + 'ms'); });
+  /* titles, posters and on-set photos are tied to the scroll: they rise in going down and play back in reverse going up */
+  var fx = [];
+  function collect() {
+    fx = $$('.cat-top').map(function (el) { return { el: el, col: 0, ty: 0 }; });
+    [['.track', '.tcard, .more'], ['.set-grid', 'img']].forEach(function (p) {
+      $$(p[0]).forEach(function (g) {
+        var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+        $$(p[1], g).forEach(function (el, i) { fx.push({ el: el, col: i % cols, ty: 0 }); });
+      });
     });
-  });
+  }
 
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
   $$('.rv').forEach(function (el) { io.observe(el); });
@@ -335,7 +338,7 @@
   });
 
   var portrait = $('.portrait'), reelEl = $('.reel');
-  function layout() { vh = innerHeight; vw = document.documentElement.clientWidth; update(); }
+  function layout() { vh = innerHeight; vw = document.documentElement.clientWidth; collect(); update(); }
 
   $$('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -361,6 +364,14 @@
     var ff = fr % 24, ss = Math.floor(fr / 24) % 60, mm = Math.floor(fr / 1440) % 60, hh = Math.floor(fr / 86400);
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     tc.textContent = two(hh) + ':' + two(mm) + ':' + two(ss) + ':' + two(ff);
+
+    if (!reduce) fx.forEach(function (o) {
+      var top = o.el.getBoundingClientRect().top - o.ty;               /* position without our own offset, so it never feeds back */
+      var p = clamp((vh * 0.98 - top) / (vh * 0.42) - o.col * 0.14), e = 1 - Math.pow(1 - p, 3);
+      o.ty = (1 - e) * 90;
+      o.el.style.opacity = e.toFixed(3);
+      o.el.style.transform = 'translate3d(0,' + o.ty.toFixed(1) + 'px,0) scale(' + (0.95 + 0.05 * e).toFixed(3) + ')';
+    });
 
     wr.forEach(function (o) {
       var top = o.el.getBoundingClientRect().top, p = clamp((vh * 0.88 - top) / (vh * 0.42)), n = o.w.length;
