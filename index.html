@@ -7,7 +7,7 @@
   <meta name="description" content="Silvia Zennaro, Italian video editor and director based in Zurich. Fiction, documentary and commercial work. Available worldwide.">
   <meta name="theme-color" content="#0b0b0c">
   <link rel="preload" href="fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script>document.documentElement.classList.add('js');</script>
 <style>
 .playhead { position: fixed; top: 2px; left: 0; width: 10px; height: 12px; z-index: 61; pointer-events: none; background: var(--text); clip-path: polygon(0 0, 100% 0, 50% 100%); will-change: transform; }
@@ -18,20 +18,9 @@
 @media (prefers-reduced-motion: reduce) { .tc::before { animation: none; } }
 .hero { position: relative; top: auto; z-index: auto; }
 .flow { box-shadow: none; }
-.cat { height: calc(var(--I, 95svh) + var(--D, 0px) + 100svh); }
-.cat + .cat, .cat.last { margin-top: 0; }
-.cat.last { height: calc(var(--I, 95svh) + var(--D, 0px) + 100svh); }
-.cat .stage { background: transparent; border-radius: 0; box-shadow: none; padding-top: calc(var(--nav-h) + 24px); }
-.cat-top { transform-origin: 0 100%; will-change: transform, opacity; }
-.tcard, .more { will-change: transform, opacity; }
-.tcard img { transform: scale(1.14) translate3d(var(--px, 0%), 0, 0); }
-.tcard:hover img { transform: scale(1.2) translate3d(var(--px, 0%), 0, 0); }
 .wr .w { transition: opacity .18s linear; }
 .sec .intro.wr { font: 400 clamp(1.5rem, 3.2vw, 2.6rem)/1.2 var(--sans); max-width: 780px; color: var(--text); }
-.cat, .cat.last { --ph: min(40svh, 460px, calc(100svh - 440px)); }
-.cat .stage { padding-bottom: 62px; }
-@media (max-width: 700px) { .cat, .cat.last { --ph: min(38svh, 380px, calc(100svh - 420px)); } }
-.reel-note { max-width: 860px; margin: 38px 0 0; font: 400 clamp(1.2rem, 2.3vw, 1.85rem)/1.32 var(--sans); letter-spacing: -.005em; color: var(--text); }
+@media (max-width: 700px) { .reel-note { max-width: 860px; margin: 38px 0 0; font: 400 clamp(1.2rem, 2.3vw, 1.85rem)/1.32 var(--sans); letter-spacing: -.005em; color: var(--text); }
 /* the opening dissolves into the page: no hard edge at the bottom */
 .hero::before, .hero::after { -webkit-mask-image: linear-gradient(#000 52%, transparent 100%); mask-image: linear-gradient(#000 52%, transparent 100%); }
 .hero-tl { -webkit-mask-image: linear-gradient(#000 48%, transparent 98%); mask-image: linear-gradient(#000 48%, transparent 98%); }
@@ -142,7 +131,6 @@
             </ul>
           </div>
           </div>
-          <div class="cat-bar"><i></i></div>
         </div>
       </section>
       <section class="cat" id="cat-doc" style="--tone:#111113; z-index:2">
@@ -169,7 +157,6 @@
             </ul>
           </div>
           </div>
-          <div class="cat-bar"><i></i></div>
         </div>
       </section>
       <section class="cat" id="cat-series" style="--tone:#161618; z-index:3">
@@ -185,7 +172,6 @@
             <p class="meta">Web series · Director &amp; Editor</p>
           </a>
           </div>
-          <div class="cat-bar"><i></i></div>
         </div>
       </section>
       <section class="cat last" id="cat-comm" style="--tone:#1b1b1e; z-index:4">
@@ -213,7 +199,6 @@
             </ul>
           </div>
           </div>
-          <div class="cat-bar"><i></i></div>
         </div>
       </section>
 
@@ -269,7 +254,7 @@
           </div>
           </div>
           <h3 class="set-head rv">On set</h3>
-          <div class="set-grid rv">
+          <div class="set-grid">
             <img src="set-01.jpg?v=3" width="975" height="1300" alt="Silvia Zennaro on set, photo 1" loading="lazy">
             <img src="set-02.jpg?v=3" width="1300" height="866" alt="Silvia Zennaro on set, photo 2" loading="lazy">
             <img src="set-03.jpg?v=3" width="867" height="1300" alt="Silvia Zennaro on set, photo 3" loading="lazy">
@@ -331,6 +316,15 @@
   var heroIn = $('#hero-in'), heroTl = $('.hero-tl'), bar = $('#progress'), playhead = $('#playhead'), tc = $('#tc');
   var vh = innerHeight, vw = document.documentElement.clientWidth;
 
+  /* everything below the fold rises into view, one simple motion for all of it */
+  $$('.cat-top, .tcard, .more, .set-grid img').forEach(function (el, i) { el.classList.add('rv'); });
+  [['.track', '.tcard, .more'], ['.set-grid', 'img']].forEach(function (p) {
+    $$(p[0]).forEach(function (g) {
+      var cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+      $$(p[1], g).forEach(function (el, i) { el.style.setProperty('--d', ((i % cols) * 70) + 'ms'); });
+    });
+  });
+
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
   $$('.rv').forEach(function (el) { io.observe(el); });
 
@@ -340,21 +334,8 @@
     return { el: el, w: $$('.w', el) };
   });
 
-  var setGrid = $('.set-grid'), shots = $$('img', setGrid);
   var portrait = $('.portrait'), reelEl = $('.reel');
-  var cats = $$('.cat').map(function (c) {
-    return { el: c, title: $('.cat-top', c), track: $('.track', c), kids: [].slice.call($('.track', c).children), fill: $('.cat-bar i', c), D: 0, I: 0 };
-  });
-  function layout() {
-    vh = innerHeight; vw = document.documentElement.clientWidth;
-    cats.forEach(function (c) {
-      c.track.style.transform = '';
-      c.D = Math.max(0, c.track.scrollWidth - vw);
-      c.I = Math.round(vh * 0.95);
-      c.el.style.setProperty('--D', c.D + 'px'); c.el.style.setProperty('--I', c.I + 'px');
-    });
-    update();
-  }
+  function layout() { vh = innerHeight; vw = document.documentElement.clientWidth; update(); }
 
   $$('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -362,7 +343,7 @@
       e.preventDefault();
       var y;
       if (t.id === 'top') y = 0;
-      else if (t.classList.contains('cat')) y = t.getBoundingClientRect().top + scrollY + cats.filter(function (c) { return c.el === t; })[0].I * 0.92;
+      else if (t.classList.contains('cat')) y = t.getBoundingClientRect().top + scrollY - 68;
       else { var hw = t.querySelector('.head-wrap') || t; y = hw.getBoundingClientRect().top + scrollY - 104; }
       scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
     });
@@ -381,49 +362,18 @@
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     tc.textContent = two(hh) + ':' + two(mm) + ':' + two(ss) + ':' + two(ff);
 
-    cats.forEach(function (c) {
-      var r = c.el.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > vh + 80) return;
-      var sc = -r.top, p1 = clamp(sc / c.I), p2 = c.D ? clamp((sc - c.I) / c.D) : 0;
-      c.title.style.transform = 'translate3d(0,' + ((1 - p1) * 8) + 'svh,0)';
-      c.title.style.opacity = 0.25 + 0.75 * clamp(p1 * 1.6);
-      c.kids.forEach(function (k, i) {
-        var t = clamp(p1 * 1.7 - Math.min(i, 4) * 0.16);
-        k.style.opacity = t;
-        k.style.transform = 'translate3d(0,' + ((1 - t) * 110) + 'px,0)';
-        var img = k.querySelector('img');
-        if (img) { var b = k.getBoundingClientRect(); img.style.setProperty('--px', (-((b.left + b.width / 2) / vw - 0.5) * 9).toFixed(2) + '%'); }
-      });
-      c.track.style.transform = 'translate3d(' + (-p2 * c.D) + 'px,0,0)';
-      c.fill.style.transform = 'scaleX(' + p2 + ')';
-    });
-
     wr.forEach(function (o) {
       var top = o.el.getBoundingClientRect().top, p = clamp((vh * 0.88 - top) / (vh * 0.42)), n = o.w.length;
       o.w.forEach(function (w, k) { w.style.opacity = (0.2 + 0.8 * clamp(p * (n + 1) - k)).toFixed(3); });
     });
 
-    /* on-set photos: calm fade-up, one after the other along the row, never overlapping */
-    if (!reduce && shots.length) {
-      var cols = getComputedStyle(setGrid).gridTemplateColumns.split(' ').length;
-      shots.forEach(function (im, i) {
-        var top = im.getBoundingClientRect().top, col = i % cols;
-        var raw = clamp((vh * 0.96 - top) / (vh * 0.34) - col * 0.14);
-        var t = 1 - Math.pow(1 - raw, 3), k = 1 - t;
-        im.style.opacity = t.toFixed(3);
-        im.style.translate = '0px ' + (46 * k).toFixed(1) + 'px';
-        im.style.rotate = '0deg';
-        im.style.scale = (1 + 0.05 * k).toFixed(3);
-      });
-    }
-
-    /* about photo slides in from the left, the showreel dissolves in */
+    /* about photo rises into place, the showreel dissolves in */
     if (!reduce) {
       var ease3 = function (v) { return 1 - Math.pow(1 - v, 3); };
       if (portrait) {
         var pt = portrait.getBoundingClientRect().top, pp = ease3(clamp((vh * 0.95 - pt) / (vh * 0.6)));
         portrait.style.opacity = pp.toFixed(3);
-        portrait.style.transform = "translate3d(" + (-(Math.min(vw, 900) * 0.55) * (1 - pp)).toFixed(1) + "px,0,0) scale(" + (0.94 + 0.06 * pp).toFixed(3) + ")";
+        portrait.style.transform = "translate3d(0," + (60 * (1 - pp)).toFixed(1) + "px,0) scale(" + (0.94 + 0.06 * pp).toFixed(3) + ")";
       }
       if (reelEl) {
         var rt = reelEl.getBoundingClientRect().top, rp = clamp((vh * 0.92 - rt) / (vh * 0.55)); rp = rp * rp * (3 - 2 * rp);
