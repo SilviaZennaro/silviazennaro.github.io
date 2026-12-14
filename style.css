@@ -435,3 +435,5 @@ button.btn { cursor: pointer; font-family: var(--sans); }
 .tl-head { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; z-index: 1; background: linear-gradient(transparent, rgba(239,234,224,.5) 14%, transparent 30%, transparent 78%, rgba(239,234,224,.5) 90%, transparent); }
 @keyframes tl-run { to { transform: translate3d(-33.3333%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .tl-track { animation: none; } }
+
+.gallery.wide img { flex-basis: 100%; width: 100%; aspect-ratio: 2.35 / 1; object-position: center; }
