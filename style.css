@@ -437,3 +437,14 @@ button.btn { cursor: pointer; font-family: var(--sans); }
 @media (prefers-reduced-motion: reduce) { .tl-track { animation: none; } }
 
 .gallery.wide img { flex-basis: 100%; width: 100%; aspect-ratio: 2.35 / 1; object-position: center; }
+
+/* on-set photo viewer: just the photo, click anywhere to close */
+#photo-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-out; }
+#photo-view[open] { display: flex; align-items: center; justify-content: center; animation: pv-fade .2s ease; }
+#photo-view::backdrop { background: rgba(5,5,6,.92); }
+#photo-view img { display: block; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: pv-zoom .25s ease; }
+#photo-view .pv-close { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--text); font: 300 1.9rem/1 var(--sans); cursor: pointer; transition: background .2s ease; }
+#photo-view .pv-close:hover { background: rgba(255,255,255,.2); }
+@keyframes pv-fade { from { opacity: 0; } }
+@keyframes pv-zoom { from { transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { #photo-view[open], #photo-view img { animation: none; } }
