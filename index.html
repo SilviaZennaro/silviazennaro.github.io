@@ -7,7 +7,7 @@
   <meta name="description" content="Silvia Zennaro, Italian video editor and director based in Zurich. Fiction, documentary and commercial work. Available worldwide.">
   <meta name="theme-color" content="#0b0b0c">
   <link rel="preload" href="fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script>document.documentElement.classList.add('js');</script>
 <style>
 .playhead { position: fixed; top: 2px; left: 0; width: 10px; height: 12px; z-index: 61; pointer-events: none; background: var(--text); clip-path: polygon(0 0, 100% 0, 50% 100%); will-change: transform; }
@@ -421,28 +421,6 @@
     if (!navigator.clipboard) return done('Select the address above');
     navigator.clipboard.writeText(b.getAttribute('data-mail')).then(function () { done('Copied'); }, function () { done('Select the address above'); });
   });
-  </script>
-  <dialog id="photo-view" aria-label="Photo viewer">
-    <img alt="">
-    <button type="button" class="pv-close" aria-label="Close">&times;</button>
-  </dialog>
-
-  <script>
-  /* on-set photos: click to enlarge, click anywhere (or Esc) to close */
-  (function () {
-    var box = document.getElementById("photo-view"), big = box.querySelector("img");
-    function open(img) {
-      big.src = img.currentSrc || img.src; big.alt = img.alt;
-      box.showModal(); document.documentElement.style.overflow = "hidden";
-    }
-    document.querySelectorAll(".set-grid img").forEach(function (img) {
-      img.tabIndex = 0; img.setAttribute("role", "button");
-      img.addEventListener("click", function () { open(img); });
-      img.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(img); } });
-    });
-    box.addEventListener("click", function () { box.close(); });
-    box.addEventListener("close", function () { document.documentElement.style.overflow = ""; });
-  })();
   </script>
 </body>
 </html>

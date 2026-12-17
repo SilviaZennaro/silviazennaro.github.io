@@ -358,9 +358,6 @@ header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: 
 button.btn { cursor: pointer; font-family: var(--sans); }
 
 /* on set: photos grow a little under the cursor; a click opens a small viewer */
-.set-grid img { cursor: zoom-in; }
-@media (hover: hover) { .set-grid img:hover { filter: brightness(1.12); } }
-.set-grid img:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 #lightbox { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; box-sizing: border-box; border: 0; background: transparent; color: var(--text); overflow: hidden; }
 #lightbox[open] { display: flex; align-items: center; justify-content: center; }
 #lightbox::backdrop { background: rgba(5,5,6,.85); }
@@ -438,13 +435,8 @@ button.btn { cursor: pointer; font-family: var(--sans); }
 
 .gallery.wide img { flex-basis: 100%; width: 100%; aspect-ratio: 2.35 / 1; object-position: center; }
 
-/* on-set photo viewer: just the photo, click anywhere to close */
-#photo-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-out; }
-#photo-view[open] { display: flex; align-items: center; justify-content: center; animation: pv-fade .2s ease; }
-#photo-view::backdrop { background: rgba(5,5,6,.92); }
-#photo-view img { display: block; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: pv-zoom .25s ease; }
-#photo-view .pv-close { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--text); font: 300 1.9rem/1 var(--sans); cursor: pointer; transition: background .2s ease; }
-#photo-view .pv-close:hover { background: rgba(255,255,255,.2); }
-@keyframes pv-fade { from { opacity: 0; } }
-@keyframes pv-zoom { from { transform: scale(.96); } }
-@media (prefers-reduced-motion: reduce) { #photo-view[open], #photo-view img { animation: none; } }
+
+/* on-set photos: grow slightly on hover */
+.set-grid img { position: relative; transition: scale .3s ease, box-shadow .3s ease; }
+@media (hover: hover) { .set-grid img:hover { z-index: 1; scale: 1.05; box-shadow: 0 14px 36px rgba(0,0,0,.6); } }
+@media (prefers-reduced-motion: reduce) { .set-grid img { transition: none; } }
